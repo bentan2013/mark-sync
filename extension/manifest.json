@@ -3,7 +3,7 @@
   "name": "Mark Sync · 网页高亮",
   "short_name": "Mark Sync",
   "version": "1.0.0",
-  "description": "网页划词高亮、批注，WebDAV 多端同步（自用版）",
+  "description": "网页划词高亮、批注，本地优先，WebDAV 多端同步",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",

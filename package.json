@@ -2,11 +2,16 @@
   "name": "mark-sync",
   "version": "1.0.0",
   "private": true,
-  "description": "Chrome 网页高亮 + WebDAV 同步扩展（自用）",
+  "description": "Chrome extension for web highlighting and notes, with local-first WebDAV sync",
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "test:e2e": "node --test test/e2e/*.test.mjs",
     "icons": "node scripts/make-icons.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bentan2013/mark-sync.git"
   }
 }

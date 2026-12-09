@@ -1,45 +1,115 @@
-# Mark Sync · 网页高亮 + WebDAV 同步（Chrome 扩展，自用版）
+# Mark Sync
 
-划词高亮（4 色）、批注、刷新后原位还原（兼容动态渲染页面）、侧边栏大纲、历史资料库搜索、WebDAV 多端同步（删除可正确同步，不会被旧数据复活）。
+**English** | [简体中文](README.zh-CN.md)
 
-## 安装（开发者模式本地加载）
+A lightweight Chrome extension for highlighting and annotating web pages, with **local-first sync over your own WebDAV server**. No account, no cloud service, no tracking. Your data lives in your browser and in plain JSON files on a server you control.
 
-1. 打开 `chrome://extensions`，右上角开启「开发者模式」
-2. 点「加载已解压的扩展程序」，选择本仓库下的 **`extension/`** 目录
-3. 首次安装会自动打开设置页：填写 WebDAV 地址 / 用户名 / 密码 / 远程目录 → 「测试连接」→「保存」
-4. 已打开的网页无需刷新即可使用；如需在本地 `file://` 页面使用，在扩展详情里打开「允许访问文件网址」
+## Features
 
-更新代码后在 `chrome://extensions` 点扩展卡片上的刷新按钮即可。
+- **Highlight on selection**: select text, and a small toolbar appears. Choose from 4 colors, add a note, or copy.
+- **Edit in place**: click an existing highlight to change its color, edit its note, or delete it. Hover over a highlight with a note (dotted underline) to read the note.
+- **Accurate restore**: highlights come back in the right place after a reload, including on dynamically rendered pages (SPAs, lazy-loaded content).
+- **Side panel outline**: lists every highlight on the current page. Click one to scroll to it. You can recolor, edit notes, delete, or copy everything as Markdown.
+- **Library**: search all your marked pages by title, URL, highlighted text, or note, and filter by color. Export to JSON or Markdown, or import JSON.
+- **WebDAV sync across computers**: automatic two-way sync. A deletion on one machine propagates correctly instead of being brought back by another machine's stale copy.
+- **Non-intrusive**: no popups or onboarding nags. Highlights are drawn with the CSS Custom Highlight API, so the page's DOM is never modified, and the toolbar is style-isolated in a Shadow DOM.
 
-## 使用
+## Install (load unpacked)
 
-- 选中文字 → 弹出工具栏：点颜色 = 高亮；✎ = 高亮并写批注；复制
-- 点击已有高亮 → 改颜色 / 编辑批注 / 删除；鼠标悬停有批注的高亮（虚线下划线）显示批注
-- 快捷键 `Alt+Shift+H`：用上次的颜色高亮选区（可在 `chrome://extensions/shortcuts` 修改）
-- 点击工具栏上的扩展图标 → 侧边栏：本页所有标记，点击定位、改色、编辑批注、删除、复制为 Markdown
-- 侧边栏 → 资料库：按标题 / 网址 / 内容 / 批注搜索，按颜色筛选；导出 JSON / Markdown，导入 JSON
+1. Clone or download this repository.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select the **`extension/`** folder.
+4. The settings page opens on first install. Enter your WebDAV URL, username, password, and remote folder, then click **测试连接** (Test connection) and **保存** (Save).
+5. Pages that are already open work without a reload. To use it on local `file://` pages, enable **Allow access to file URLs** in the extension's details.
 
-## 同步设计
+After pulling new code, click the reload button on the extension card in `chrome://extensions`.
 
-- **本地优先**：所有修改先写 `chrome.storage.local`，约 1.5 秒后自动上传；离线时攒着，恢复后补传
-- **拉取时机**：打开已标记的网页时拉该页；每 N 分钟（默认 10）全量同步一次（PROPFIND 列目录，只下载 ETag 变化的文件）；手动「立即同步」
-- **存储格式**：`<远程目录>/pages/<域名>__<路径>__<哈希>.json`，每个网页一个格式化 JSON 文件
-- **冲突**：逐条高亮按修改时间“后写者胜”；删除会留下墓碑记录 `{id, deleted: true, updatedAt}`，因此其他设备上的旧数据不会把它复活；写入用 `If-Match` 防止两台设备同时写同一文件时互相覆盖
-- 坚果云：地址 `https://dav.jianguoyun.com/dav/`，密码用「第三方应用管理」生成的应用密码
+Requires Chrome 105+ for the CSS Custom Highlight API and Chrome 114+ for the side panel.
 
-## 开发 / 测试
+> The interface is currently in Chinese. The labels in **bold** below give the English meaning.
 
-```bash
-npm test          # 单元测试 + 双设备同步测试（内存 WebDAV + 本机 Apache mod_dav）
-npm run test:e2e  # 端到端（需要 puppeteer 的 Chrome for Testing；品牌版 Chrome 已不支持 --load-extension）
+## Usage
+
+| Action | How |
+|---|---|
+| Highlight | Select text, then click a color |
+| Highlight with a note | Select text, then click ✎ (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels) |
+| Edit / recolor / delete | Click an existing highlight |
+| Quick highlight | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> highlights the selection with the last used color (change it at `chrome://extensions/shortcuts`) |
+| Page outline | Click the extension icon to open the side panel |
+| Search everything | Side panel, then **资料库** (Library) |
+
+## How sync works
+
+- **Local first**: every change is written to `chrome.storage.local` immediately and uploaded about 1.5 s later. Changes made offline are queued and uploaded when you're back online.
+- **When it pulls**:
+  - when you open a page that has highlights;
+  - a full sync every N minutes (default 10), using `PROPFIND` and downloading only files whose ETag changed;
+  - whenever you click **立即同步** (Sync now).
+- **Storage layout**: `<remote folder>/pages/<host>__<path>__<hash>.json`. Each page is one human-readable JSON file.
+- **Conflict resolution**:
+  - Each highlight is merged separately, and the most recent edit wins.
+  - A deletion leaves a tombstone (`{id, deleted: true, updatedAt}`), so an old copy on another machine cannot resurrect it.
+  - Writes use `If-Match`, so two machines saving the same file at the same time can't overwrite each other. On `412 Precondition Failed`, the extension fetches the file again, merges, and retries.
+- **Compatibility**: only standard WebDAV methods are used (`PROPFIND`, `GET`, `PUT`, `MKCOL`, `DELETE`). The automated tests run against Apache `mod_dav`. Example URLs for other common servers:
+  - Nextcloud: `https://<host>/remote.php/dav/files/<user>/`;
+  - Jianguoyun (坚果云): `https://dav.jianguoyun.com/dav/`, using an app password.
+
+Example page file:
+
+```json
+{
+  "schema": "mark-sync/page@1",
+  "key": "https://example.com/article",
+  "url": "https://example.com/article?id=42",
+  "title": "Example article",
+  "createdAt": 1765269990000,
+  "updatedAt": 1765270000000,
+  "highlights": [
+    {
+      "id": "6f1c2e4a-8b1d-4c3e-9a57-2d0f5b7e9c11",
+      "color": "green",
+      "note": "key idea",
+      "text": "data lives on the user's own device first",
+      "anchor": { "exact": "data lives on the user's own device first", "prefix": "…", "suffix": "…", "start": 120, "end": 161 },
+      "createdAt": 1765269990000,
+      "updatedAt": 1765270000000
+    },
+    { "id": "b2e7…", "deleted": true, "createdAt": 1765260000000, "updatedAt": 1765268000000 }
+  ]
+}
 ```
 
-无构建步骤、无第三方依赖。
+## Privacy
 
-## 当前状态
+- Nothing is sent anywhere except the WebDAV server you configure.
+- Your WebDAV credentials are stored in `chrome.storage.local` on your machine.
+- There are no analytics, no remote code, and no third-party services.
 
-- 单元测试与同步测试 31/31 通过（含真实 Apache WebDAV、UTF-8 密码、并发写入 412 重试、时钟偏差、删除传播）
-- 端到端 12/12 通过（两个独立浏览器 + 真实 WebDAV）：划词高亮、批注与悬停提示、刷新还原、每页一个远端文件、
-  B 端看到 A 的高亮、B 删除后 A 同步不复活、动态页面重渲染后还原、资料库搜索并跳转定位、侧边栏列表与删除
-- 写测试时的坑：首次安装会自动打开设置页，它会占用/抢走 puppeteer 的空白标签页，导致发给后台标签页的鼠标事件挂起、
-  浏览器退出（之前误以为是扩展崩溃）。测试在启动后会先关掉这个欢迎页。
+## Development
+
+Plain JavaScript (Manifest V3, ES modules). No build step and no runtime dependencies.
+
+```
+extension/
+  manifest.json
+  background.js        service worker: storage, sync scheduling, messaging
+  content/anchor.js    text-quote + position anchoring
+  content/main.js      selection toolbar, rendering, re-anchoring on DOM changes
+  lib/                 store, merge model, WebDAV client, sync engine
+  sidepanel/ library/ options/ ui/
+test/                  unit, two-device sync, and end-to-end tests
+```
+
+```bash
+npm test          # unit tests + two-device sync tests (in-memory WebDAV, and Apache mod_dav if available)
+npm run test:e2e  # end-to-end tests with two real browsers
+```
+
+- The sync tests run against a real Apache `mod_dav` server when `/usr/sbin/httpd` with `mod_dav_fs` is available. That is the case on stock macOS. Otherwise those cases are skipped.
+- The end-to-end tests need [puppeteer](https://pptr.dev) and its bundled Chrome for Testing, because branded Chrome no longer supports `--load-extension`. Install it with `npm install --no-save puppeteer`, or point `PUPPETEER_DIR` at an existing installation. Set `E2E_SHOTS=<dir>` to save screenshots, or `HEADFUL=1` to watch the browser.
+- To regenerate the icons, run `npm run icons`.
+
+## License
+
+[MIT](LICENSE)

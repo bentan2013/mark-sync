@@ -14,16 +14,16 @@ const SHOTS = process.env.E2E_SHOTS || '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 async function loadPuppeteer() {
-  const candidates = [process.env.PUPPETEER_DIR, '/opt/homebrew/lib/node_modules/@mermaid-js/mermaid-cli/node_modules/puppeteer'].filter(Boolean);
+  // 优先用 PUPPETEER_DIR 指向的已安装 puppeteer（例如某个全局包里的），否则用本项目可解析到的 puppeteer
+  const dir = process.env.PUPPETEER_DIR;
+  if (dir) {
+    try {
+      return createRequire(join(dir, 'package.json'))(dir);
+    } catch {}
+  }
   try {
     return (await import('puppeteer')).default;
   } catch {}
-  for (const dir of candidates) {
-    try {
-      const req = createRequire(join(dir, 'package.json'));
-      return req(dir);
-    } catch {}
-  }
   return null;
 }
 
