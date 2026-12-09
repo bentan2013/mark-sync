@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Mark Sync · 网页高亮",
+  "short_name": "Mark Sync",
+  "version": "1.0.0",
+  "description": "网页划词高亮、批注，WebDAV 多端同步（自用版）",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Mark Sync：打开本页标记",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/index.html"
+  },
+  "options_ui": {
+    "page": "options/index.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "sidePanel",
+    "alarms",
+    "scripting",
+    "favicon"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*", "file:///*"],
+      "js": ["content/anchor.js", "content/main.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "highlight-selection": {
+      "suggested_key": { "default": "Alt+Shift+H" },
+      "description": "用默认颜色高亮选中文字"
+    }
+  }
+}

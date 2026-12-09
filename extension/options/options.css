@@ -1,0 +1,23 @@
+.wrap { max-width: 680px; margin: 0 auto; padding: 32px 20px 60px; }
+h1 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin: 0 0 20px; }
+h1 img { width: 32px; height: 32px; }
+h2 { font-size: 15px; margin: 0 0 6px; }
+.card { background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px; }
+.desc { color: var(--muted); margin: 0 0 14px; }
+label { display: block; margin-bottom: 12px; color: var(--muted); font-size: 12.5px; }
+label .input { margin-top: 4px; color: var(--text); font-size: 13px; }
+label.check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 13px; padding-top: 18px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.pw { display: flex; gap: 4px; align-items: center; }
+.pw .input { flex: 1; }
+.pw .icon-btn { margin-top: 4px; }
+.actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.msg { font-size: 12.5px; }
+.msg.ok { color: var(--ok); }
+.msg.error { color: var(--danger); }
+.msg.busy { color: var(--accent); }
+.state { display: grid; gap: 6px; margin: 8px 0 12px; }
+.state .k { display: inline-block; width: 110px; color: var(--muted); }
+.tips ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.tips li { margin: 4px 0; }
+code, kbd { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); padding: 1px 5px; border-radius: 4px; color: var(--text); }

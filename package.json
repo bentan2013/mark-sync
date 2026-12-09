@@ -1,0 +1,12 @@
+{
+  "name": "mark-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome 网页高亮 + WebDAV 同步扩展（自用）",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node --test test/e2e/*.test.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  }
+}

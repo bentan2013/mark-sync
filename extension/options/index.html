@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mark Sync · 设置</title>
+  <link rel="icon" href="../icons/icon32.png" />
+  <link rel="stylesheet" href="../ui/common.css" />
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="wrap">
+    <h1><img src="../icons/icon48.png" alt="" />Mark Sync 设置</h1>
+
+    <section class="card">
+      <h2>WebDAV 同步</h2>
+      <p class="desc">所有标记先保存在本机，配置 WebDAV 后自动在多台电脑间同步。每个网页一个 JSON 文件，存放在「远程目录/pages/」下。</p>
+      <form id="form" autocomplete="off">
+        <label>服务器地址
+          <input class="input" name="url" type="url" placeholder="https://dav.jianguoyun.com/dav/" required />
+        </label>
+        <div class="grid">
+          <label>用户名
+            <input class="input" name="username" type="text" placeholder="账号 / 邮箱" />
+          </label>
+          <label>密码 / 应用专用密码
+            <span class="pw"><input class="input" name="password" type="password" placeholder="••••••••" /><button type="button" class="icon-btn" id="pw-toggle" title="显示/隐藏">👁</button></span>
+          </label>
+        </div>
+        <label>远程目录
+          <input class="input" name="dir" type="text" placeholder="mark-sync" />
+        </label>
+        <div class="grid">
+          <label class="check"><input type="checkbox" name="autoSync" /> 自动同步（修改后自动上传，打开网页时自动拉取）</label>
+          <label>定时全量同步间隔
+            <select class="input" name="intervalMin">
+              <option value="5">每 5 分钟</option>
+              <option value="10">每 10 分钟</option>
+              <option value="15">每 15 分钟</option>
+              <option value="30">每 30 分钟</option>
+              <option value="60">每 60 分钟</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="test">测试连接</button>
+          <button type="submit" class="btn primary" id="save">保存</button>
+          <span class="msg" id="msg"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>同步状态</h2>
+      <div class="state">
+        <div><span class="k">状态</span><span id="st-text" class="status"></span></div>
+        <div><span class="k">上次全量同步</span><span id="st-full">—</span></div>
+        <div><span class="k">本地数据</span><span id="st-local">—</span></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="sync-now">立即同步</button>
+        <button type="button" class="btn" id="sync-reset" title="清除本地记录的远端版本，逐个文件重新比对合并">完整重新比对</button>
+        <a class="btn" href="../library/index.html" target="_blank">打开资料库</a>
+      </div>
+    </section>
+
+    <section class="card tips">
+      <h2>提示</h2>
+      <ul>
+        <li><b>坚果云</b>：地址填 <code>https://dav.jianguoyun.com/dav/</code>，密码使用「账户信息 → 安全选项 → 第三方应用管理」中生成的<b>应用密码</b>。</li>
+        <li><b>Nextcloud</b>：地址形如 <code>https://你的域名/remote.php/dav/files/用户名/</code>，建议使用「设置 → 安全 → 应用密码」。</li>
+        <li>快捷键 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> 可直接用上次的颜色高亮选中文字，可在 <code>chrome://extensions/shortcuts</code> 修改。</li>
+        <li>密码保存在本机浏览器的扩展存储中（不会同步到 Google 账号）。</li>
+      </ul>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

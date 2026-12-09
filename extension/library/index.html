@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mark Sync · 资料库</title>
+  <link rel="icon" href="../icons/icon32.png" />
+  <link rel="stylesheet" href="../ui/common.css" />
+  <link rel="stylesheet" href="library.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <div class="brand"><img src="../icons/icon32.png" alt="" />资料库</div>
+      <input id="q" class="input search" type="search" placeholder="搜索标题、网址、标记内容或批注…" autofocus />
+      <div class="filters" id="filters"></div>
+      <span class="grow"></span>
+      <button class="btn" id="sync"></button>
+      <button class="icon-btn" id="menu-btn" title="更多">⋯</button>
+      <div class="menu" id="menu" hidden>
+        <button data-act="export-json">导出 JSON 备份</button>
+        <button data-act="export-md">导出 Markdown</button>
+        <button data-act="import">导入 JSON…</button>
+        <hr />
+        <button data-act="settings">设置</button>
+      </div>
+      <input type="file" id="file" accept=".json,application/json" multiple hidden />
+    </div>
+    <div class="wrap sub">
+      <span id="summary"></span>
+      <span class="status" id="status"></span>
+    </div>
+  </header>
+  <main class="wrap" id="list"></main>
+  <div class="wrap more"><button class="btn" id="more" hidden>加载更多</button></div>
+  <script type="module" src="library.js"></script>
+</body>
+</html>
